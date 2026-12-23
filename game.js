@@ -310,7 +310,7 @@ function layout(){const W=innerWidth,Hh=innerHeight,f=document.activeElement;if(
 const px=e=>rot?e.clientY:e.clientX,py=e=>rot?innerWidth-e.clientX:e.clientY;
 addEventListener('resize',layout);if(screen.orientation&&screen.orientation.addEventListener)screen.orientation.addEventListener('change',()=>setTimeout(layout,60));
 function setMode(m){if(uiMode===m)return;uiMode=m;document.body.classList.toggle('pc',m!=='touch');how()}
-function how(){$('how').textContent=uiMode==='touch'?'左で移動、右をなぞって視点。「塗る」は押したまま動かすと狙えます。自分の色の上で「すべる」と、速く動けてインクが回復。塗った壁も登れます。':uiMode==='pad'?'左スティックで移動、右スティックで視点。'+['fire','slide','jump','bomb','sp'].map(a=>ACT.find(q=>q[0]===a)[1]+'：'+padName(SET.p[a])).join('、')+'。':'マウスで視点。'+['fire','slide','jump','bomb','sp'].map(a=>ACT.find(q=>q[0]===a)[1]+'：'+keyName(SET.k[a][0]||SET.k[a][1])).join('、')+'。自分の色の上ですべると、速く動けてインクも回復します。';$('bp').dataset.k=uiMode==='touch'?'':uiMode==='pad'?padName(SET.p.sp):keyName(SET.k.sp[0]||SET.k.sp[1])}
+function how(){$('pause').dataset.k=uiMode==='pc'?'Esc':'';$('how').textContent=uiMode==='touch'?'左で移動、右をなぞって視点。「塗る」は押したまま動かすと狙えます。自分の色の上で「すべる」と、速く動けてインクが回復。塗った壁も登れます。':uiMode==='pad'?'左スティックで移動、右スティックで視点。'+['fire','slide','jump','bomb','sp'].map(a=>ACT.find(q=>q[0]===a)[1]+'：'+padName(SET.p[a])).join('、')+'。':'マウスで視点。'+['fire','slide','jump','bomb','sp'].map(a=>ACT.find(q=>q[0]===a)[1]+'：'+keyName(SET.k[a][0]||SET.k[a][1])).join('、')+'。自分の色の上ですべると、速く動けてインクも回復します。';$('bp').dataset.k=uiMode==='touch'?'':uiMode==='pad'?padName(SET.p.sp):keyName(SET.k.sp[0]||SET.k.sp[1])}
 /* ===== 操作 ===== */
 let camYaw=0,camPitch=-.12,aimPt=null,lis=null;const dn=new Set,tc={mx:0,my:0,fire:false,slide:false},pad={x:0,y:0,lx:0,ly:0,b:[],on:false};
 const active=()=>playing&&!paused&&$('pz').hidden&&$('set').hidden;
@@ -325,7 +325,7 @@ addEventListener('mousedown',e=>{const c='Mouse'+e.button;if(lis&&lis.kind==='k'
 addEventListener('mouseup',e=>{dn.delete('Mouse'+e.button);if(e.button>2&&(playing||!$('set').hidden))e.preventDefault()});for(const t of['auxclick','contextmenu'])addEventListener(t,e=>{if(t==='contextmenu'&&/INPUT|TEXTAREA/.test(e.target.tagName)&&e.target.type!=='range')return;e.preventDefault()});
 function lockMouse(){if(uiMode!=='pc')return;try{const p=gl.requestPointerLock();p&&p.catch&&p.catch(()=>{})}catch(e){}}
 let hadLock=false;const unlock=()=>{if(document.pointerLockElement){hadLock=false;document.exitPointerLock()}};
-document.addEventListener('pointerlockchange',()=>{if(document.pointerLockElement===gl)hadLock=true;else if(hadLock){hadLock=false;if(active()&&phase==='play')setPause(true)}});
+document.addEventListener('pointerlockchange',()=>{if(document.pointerLockElement===gl)hadLock=true;else if(hadLock){hadLock=false;if(active()&&phase!=='end')setPause(true)}});
 function look(dx,dy,k){if(held('fire'))k*=SET.sf/100;camYaw-=dx*k;camPitch=clamp(camPitch-dy*k*SET.sv/100*(SET.inv?-1:1),-1.05,.75)}
 addEventListener('mousemove',e=>{if(uiMode==='pc'&&active())look(e.movementX||0,e.movementY||0,.0024*SET.sm/100)});
 const st=$('stick'),kn=st.firstElementChild;let sid=null,sx0=0,sy0=0;const lk={};
@@ -584,5 +584,5 @@ useStage(Math.random()*STG.length|0);setMode(COARSE?'touch':'pc');applySet();seg
 {const c=parseCode(location.hash.startsWith('#r=')?location.hash:'');if(c){try{history.replaceState(null,'',location.pathname)}catch(e){}goJoin(c)}else show('title')}
 addEventListener('hashchange',()=>{const c=parseCode(location.hash.startsWith('#r=')?location.hash:'');if(c&&!playing){try{history.replaceState(null,'',location.pathname)}catch(e){}goJoin(c)}});
 requestAnimationFrame(frame);
-if('serviceWorker' in navigator&&location.protocol==='https:'){const had=!!navigator.serviceWorker.controller;navigator.serviceWorker.register('sw.js').catch(()=>{});navigator.serviceWorker.addEventListener('controllerchange',()=>{if(had&&!playing&&!$('title').hidden)location.reload()})}
+if('serviceWorker' in navigator&&location.protocol==='https:'){const had=!!navigator.serviceWorker.controller;navigator.serviceWorker.register('sw.js',{updateViaCache:'none'}).then(r=>{const f=()=>r.update().catch(()=>{});f();document.addEventListener('visibilitychange',()=>{if(!document.hidden&&!playing)f()})}).catch(()=>{});navigator.serviceWorker.addEventListener('controllerchange',()=>{if(had&&!playing&&!$('title').hidden)location.reload()})}
 }

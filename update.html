@@ -1,0 +1,11 @@
+<!DOCTYPE html>
+<html lang="ja"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>ペイントバードの更新</title>
+<style>body{margin:0;min-height:100vh;display:grid;place-content:center;text-align:center;background:#8fd6ff;color:#0d2b52;font:700 18px/1.6 system-ui,sans-serif;padding:20px}</style></head>
+<body><p id="m">新しい版に更新しています…</p>
+<script>
+/* 保存してある古いゲームの部品だけを消す。記録と設定（localStorage）にはさわらない */
+(async()=>{try{if('serviceWorker' in navigator)for(const r of await navigator.serviceWorker.getRegistrations())if(r.scope.startsWith(new URL('./',location.href).href))await r.unregister();
+if(window.caches)for(const k of await caches.keys())if(k.startsWith('paintbird-'))await caches.delete(k);
+await fetch('./',{cache:'reload'});await fetch('index.html',{cache:'reload'})}catch(e){}
+location.replace('./')})();
+</script></body></html>
